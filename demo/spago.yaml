@@ -1,0 +1,17 @@
+package:
+  name: hylograph-onion-demo
+  description: "Visual demos of pen-plotter, watercolour, and hand-coloured finishes"
+  dependencies:
+    - arrays: ">=7.3.0 <8.0.0"
+    - console: ">=6.1.0 <7.0.0"
+    - effect: ">=4.0.0 <5.0.0"
+    - foldable-traversable: ">=6.0.0 <7.0.0"
+    - integers: ">=6.0.0 <7.0.0"
+    - maybe: ">=6.0.0 <7.0.0"
+    - numbers: ">=9.0.1 <10.0.0"
+    - prelude: ">=6.0.2 <7.0.0"
+
+  bundle:
+    module: Demo.Main
+    outfile: public/bundle.js
+    platform: browser

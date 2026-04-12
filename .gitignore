@@ -1,0 +1,6 @@
+.spago/
+output/
+node_modules/
+.psc-ide-port
+demo/public/bundle.js
+screencaps/
