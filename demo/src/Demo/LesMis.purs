@@ -10,7 +10,7 @@ import Prelude
 import Data.Array as Array
 import Data.Array (nub)
 import Data.Foldable (foldl)
-import Data.Int (toNumber) as Int
+import Data.Int (toNumber, floor) as Int
 import Data.Maybe (Maybe(..))
 import Data.Nullable (Nullable)
 import Data.Nullable as Nullable
@@ -22,14 +22,13 @@ import Effect.Console (log)
 import Halogen as H
 import Halogen.Aff (awaitBody, runHalogenAff)
 import Halogen.HTML as HH
-import Halogen.HTML.Events as HE
 import Halogen.HTML.Properties as HP
 import Halogen.Svg.Attributes as SA
 import Halogen.Svg.Elements as SE
 import Halogen.VDom.Driver (runUI)
 import Hylograph.Simulation (runSimulation, Engine(..), SimulationHandle, SimulationEvent(..))
 import Hylograph.ForceEngine.Halogen (toHalogenEmitter)
-import Hylograph.ForceEngine.Setup (Setup, setup, manyBody, collide, link, center, withStrength, withRadius, withDistance, static)
+import Hylograph.ForceEngine.Setup (setup, manyBody, collide, link, center, withStrength, withRadius, withDistance, static)
 import Hylograph.ForceEngine.Simulation (SimulationNode)
 import Demo.Dom as Dom
 import Onion.PathData (pathDataClosed)
@@ -45,26 +44,18 @@ type NodeRow = (name :: String, group :: Int)
 type LesMisNode = { id :: Int, name :: String, group :: Int }
 type LesMisLink = { source :: Int, target :: Int, value :: Int }
 
-type Params =
-  { charge :: Number
-  , collideR :: Number
-  , linkDist :: Number
-  , edgeWidth :: Number
-  , edgeOpacity :: Number
-  , wobble :: Number
-  , nodeScale :: Number
-  }
+-- | Visual constants (tuned interactively, now baked in)
+edgeWidth :: Number
+edgeWidth = 0.6
 
-defaultParams :: Params
-defaultParams =
-  { charge: -304.0
-  , collideR: 17.0
-  , linkDist: 30.0
-  , edgeWidth: 0.6
-  , edgeOpacity: 0.55
-  , wobble: 1.2
-  , nodeScale: 1.1
-  }
+edgeOpacity :: Number
+edgeOpacity = 0.55
+
+wobble :: Number
+wobble = 1.2
+
+nodeScale :: Number
+nodeScale = 1.1
 
 -- | Pre-computed watercolour blob per group (stable across ticks)
 type GroupBlob =
@@ -77,24 +68,14 @@ type State =
   { nodes :: Array (SimulationNode NodeRow)
   , links :: Array LesMisLink
   , handle :: Maybe (SimulationHandle NodeRow)
-  , params :: Params
-  , showControls :: Boolean
   , blobs :: Array GroupBlob
-  , centerNodes :: Array Int  -- node IDs that are cluster centers
+  , centerNodes :: Array Int
   }
 
 data Action
   = Initialize
   | SimTick Number
   | SimDone
-  | SetCharge String
-  | SetCollideR String
-  | SetLinkDist String
-  | SetEdgeWidth String
-  | SetEdgeOpacity String
-  | SetWobble String
-  | SetNodeScale String
-  | ToggleControls
 
 -- =============================================================================
 -- Cluster computation
@@ -286,12 +267,11 @@ svgH = 800.0
 -- Force configuration
 -- =============================================================================
 
-mkSetup :: Params -> forall node. Setup node
-mkSetup p =
+lesMisSetup =
   setup "lesmis"
-    [ manyBody "charge" # withStrength (static p.charge)
-    , collide "collision" # withRadius (static p.collideR) # withStrength (static 1.0)
-    , link "links" # withDistance (static p.linkDist)
+    [ manyBody "charge" # withStrength (static (-304.0))
+    , collide "collision" # withRadius (static 17.0) # withStrength (static 1.0)
+    , link "links" # withDistance (static 30.0)
     , center "center"
     ]
 
@@ -324,9 +304,7 @@ jitterLine seed wobble x1 y1 x2 y2 =
          <> " L " <> s x2 <> " " <> s y2
 
 s :: Number -> String
-s n = show (Int.toNumber (floor (n * 10.0)) / 10.0)
-
-foreign import floor :: Number -> Int
+s n = show (Int.toNumber (Int.floor (n * 10.0)) / 10.0)
 
 -- =============================================================================
 -- SVG helpers for raw elements (filters etc.)
@@ -345,8 +323,6 @@ component = H.mkComponent
       { nodes: []
       , links: lesMisLinks
       , handle: Nothing
-      , params: defaultParams
-      , showControls: true
       , blobs: precomputeBlobs
       , centerNodes: findCenterNodes lesMisLinks
       }
@@ -375,10 +351,8 @@ render state =
         <> -- Labels
           Array.mapMaybe renderLabel state.nodes
         )
-    , renderControls state
     ]
   where
-  p = state.params
   clusters = computeClusters state.nodes
 
   renderGradientDefs _ =
@@ -409,18 +383,18 @@ render state =
       in case srcNode, tgtNode of
         Just src, Just tgt ->
           SE.path
-            [ attr "d" (jitterLine (idx * 7919 + 42) p.wobble src.x src.y tgt.x tgt.y)
+            [ attr "d" (jitterLine (idx * 7919 + 42) wobble src.x src.y tgt.x tgt.y)
             , attr "fill" "none"
             , SA.stroke (SA.Named "#1a1612")
-            , SA.strokeWidth p.edgeWidth
-            , SA.strokeOpacity p.edgeOpacity
+            , SA.strokeWidth edgeWidth
+            , SA.strokeOpacity edgeOpacity
             , attr "stroke-linecap" "round"
             ]
         _, _ -> SE.g [] []
 
   renderNode n =
     let deg = Array.length (Array.filter (\l -> l.source == n.id || l.target == n.id) state.links)
-        r = (4.0 + Number.sqrt (Int.toNumber deg) * 2.0) * p.nodeScale
+        r = (4.0 + Number.sqrt (Int.toNumber deg) * 2.0) * nodeScale
         isCenter = Array.elem n.id state.centerNodes
         colorIdx = n.group `mod` Array.length watercolourColors
         strokeColor = if isCenter
@@ -442,7 +416,7 @@ render state =
 
   renderLabel n =
     let deg = Array.length (Array.filter (\l -> l.source == n.id || l.target == n.id) state.links)
-        r = (4.0 + Number.sqrt (Int.toNumber deg) * 2.0) * p.nodeScale
+        r = (4.0 + Number.sqrt (Int.toNumber deg) * 2.0) * nodeScale
     in if r > 9.0
       then Just $ SE.text
         [ SA.x n.x
@@ -452,50 +426,6 @@ render state =
         ]
         [ HH.text n.name ]
       else Nothing
-
--- =============================================================================
--- Controls panel
--- =============================================================================
-
-renderControls :: forall m. State -> H.ComponentHTML Action () m
-renderControls state =
-  HH.div [ HP.id "controls" ]
-    [ HH.button
-        [ HP.id "controls-toggle"
-        , HE.onClick \_ -> ToggleControls
-        ]
-        [ HH.text (if state.showControls then "Hide" else "Controls") ]
-    , if state.showControls
-        then HH.div [ HP.id "controls-body" ]
-          [ slider "Charge" (show state.params.charge) "-400" "-10" "1" SetCharge
-          , slider "Collide R" (show state.params.collideR) "1" "30" "0.5" SetCollideR
-          , slider "Link Dist" (show state.params.linkDist) "5" "120" "1" SetLinkDist
-          , slider "Edge Width" (show state.params.edgeWidth) "0.1" "4" "0.1" SetEdgeWidth
-          , slider "Edge Opacity" (show state.params.edgeOpacity) "0.05" "1" "0.05" SetEdgeOpacity
-          , slider "Wobble" (show state.params.wobble) "0" "5" "0.1" SetWobble
-          , slider "Node Scale" (show state.params.nodeScale) "0.3" "3" "0.1" SetNodeScale
-          ]
-        else HH.text ""
-    ]
-
-slider
-  :: forall m
-   . String -> String -> String -> String -> String
-  -> (String -> Action)
-  -> H.ComponentHTML Action () m
-slider label val lo hi step action =
-  HH.div [ HP.class_ (HH.ClassName "ctrl-row") ]
-    [ HH.label_ [ HH.text label ]
-    , HH.input
-        [ HP.type_ HP.InputRange
-        , HP.value val
-        , attr "min" lo
-        , attr "max" hi
-        , attr "step" step
-        , HE.onValueInput action
-        ]
-    , HH.span [ HP.class_ (HH.ClassName "ctrl-val") ] [ HH.text val ]
-    ]
 
 -- =============================================================================
 -- Action handler
@@ -517,7 +447,7 @@ handleAction = case _ of
           }) lesMisNodes
         config =
           { engine: D3
-          , setup: mkSetup defaultParams
+          , setup: lesMisSetup
           , nodes: simNodes
           , links: simLinks
           , container: "#sim-internal"
@@ -550,7 +480,7 @@ handleAction = case _ of
             <> "<stop offset=\"100%\" stop-color=\"" <> color <> "\" stop-opacity=\"0\"/>"
             <> "</radialGradient>"
         ) "" groups
-    liftEffect $ setInnerHTML "wc-defs" gradSvg
+    liftEffect $ Dom.setSvgContent "wc-defs" gradSvg
 
     -- Populate source code panels
     liftEffect $ Dom.setCode "code-forces"
@@ -614,42 +544,6 @@ handleAction = case _ of
 
   SimDone ->
     liftEffect $ log "[LesMis] Simulation converged"
-
-  ToggleControls ->
-    H.modify_ \st -> st { showControls = not st.showControls }
-
-  SetCharge v -> updateForceParam \p -> p { charge = readNum p.charge v }
-  SetCollideR v -> updateForceParam \p -> p { collideR = readNum p.collideR v }
-  SetLinkDist v -> updateForceParam \p -> p { linkDist = readNum p.linkDist v }
-  SetEdgeWidth v -> H.modify_ \st -> st { params = st.params { edgeWidth = readNum st.params.edgeWidth v } }
-  SetEdgeOpacity v -> H.modify_ \st -> st { params = st.params { edgeOpacity = readNum st.params.edgeOpacity v } }
-  SetWobble v -> H.modify_ \st -> st { params = st.params { wobble = readNum st.params.wobble v } }
-  SetNodeScale v -> H.modify_ \st -> st { params = st.params { nodeScale = readNum st.params.nodeScale v } }
-
-  where
-  updateForceParam :: (Params -> Params) -> H.HalogenM State Action () o m Unit
-  updateForceParam f = do
-    state <- H.get
-    let newParams = f state.params
-    H.modify_ _ { params = newParams }
-    case state.handle of
-      Nothing -> pure unit
-      Just handle -> liftEffect $ handle.updateSetup (mkSetup newParams)
-
--- =============================================================================
--- Helpers
--- =============================================================================
-
-foreign import parseFloat :: String -> Number
-
-readNum :: Number -> String -> Number
-readNum fallback str =
-  let n = parseFloat str
-  in if isNaN n then fallback else n
-
-foreign import isNaN :: Number -> Boolean
-
-foreign import setInnerHTML :: String -> String -> Effect Unit
 
 -- =============================================================================
 -- Entry point

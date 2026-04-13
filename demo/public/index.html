@@ -3,133 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>hylograph-onion — finish demos</title>
-  <link rel="stylesheet" href="style.css">
+  <title>hylograph-onion</title>
+  <style>
+    :root {
+      --paper: #f5f0e8;
+      --ink: #1a1612;
+      --ink-muted: #8a857d;
+      --sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 3rem 2rem;
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+    }
+    .subtitle {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 2.5rem;
+    }
+    #hero {
+      width: 100%;
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+    }
+    nav {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    nav a {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--ink-muted);
+      transition: background 0.15s;
+    }
+    nav a:hover {
+      background: rgba(26, 22, 18, 0.05);
+    }
+    .tagline {
+      font-size: 0.65rem;
+      color: var(--ink-muted);
+      max-width: 420px;
+      text-align: center;
+      line-height: 1.7;
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <h1>hylograph-onion</h1>
-    <p class="subtitle">Pen-plotter, watercolour, and hand-coloured finishes for data visualisation</p>
-  </header>
+  <h1>hylograph-onion</h1>
+  <p class="subtitle">Watercolour, pen-plotter, and hand-coloured finishes for data visualisation</p>
 
-  <section class="demo-row">
-    <div class="demo-panel">
-      <h2>Plain</h2>
-      <div id="panel-plain" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Plotter</h2>
-      <div id="panel-plotter" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Watercolour</h2>
-      <div id="panel-watercolour" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Hand-coloured</h2>
-      <div id="panel-handcoloured" class="svg-container"></div>
-    </div>
-  </section>
+  <div id="hero"></div>
 
-  <section class="demo-row demo-row--wide">
-    <div class="demo-panel demo-panel--half">
-      <h2>Albers — Interaction of Colour</h2>
-      <div id="panel-albers" class="svg-container"></div>
-    </div>
-    <div class="demo-panel demo-panel--half">
-      <h2>Cluster blobs — watercolour behind data</h2>
-      <div id="panel-clusters" class="svg-container"></div>
-    </div>
-  </section>
+  <nav>
+    <a href="catalogue.html">Catalogue</a>
+    <a href="lesmis.html">Les Mis</a>
+  </nav>
 
-  <section class="demo-row demo-row--thirds">
-    <div class="demo-panel">
-      <h2>Blob: sinusoidal 8pt</h2>
-      <div id="panel-blob-sin8" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Blob: sinusoidal 48pt</h2>
-      <div id="panel-blob-sin48" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Blob: ellipse</h2>
-      <div id="panel-blob-ellipse" class="svg-container"></div>
-    </div>
-  </section>
-
-  <section class="demo-row demo-row--full">
-    <div class="demo-panel">
-      <h2>Force layout — watercolour blobs with emergent colour mixing</h2>
-      <div id="panel-force" class="svg-container svg-container--wide"></div>
-    </div>
-  </section>
-
-  <section class="demo-row">
-    <div class="demo-panel">
-      <h2>Gradient: radial fade</h2>
-      <div id="panel-grad-radial" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Gradient: two-colour</h2>
-      <div id="panel-grad-twocol" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Gradient: staggered radials</h2>
-      <div id="panel-grad-staggered" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Gradient: rotating linear</h2>
-      <div id="panel-grad-rotating" class="svg-container"></div>
-    </div>
-  </section>
-
-  <section class="demo-row demo-row--wide">
-    <div class="demo-panel demo-panel--half">
-      <h2>Uniform edge variance</h2>
-      <div id="panel-var-uniform" class="svg-container"></div>
-    </div>
-    <div class="demo-panel demo-panel--half">
-      <h2>Per-edge variance (Hobbs)</h2>
-      <div id="panel-var-edge" class="svg-container"></div>
-    </div>
-  </section>
-
-  <section class="demo-row demo-row--wide">
-    <div class="demo-panel demo-panel--half">
-      <h2>Separate layers (red then blue)</h2>
-      <div id="panel-interleave-separate" class="svg-container"></div>
-    </div>
-    <div class="demo-panel demo-panel--half">
-      <h2>Interleaved layers (Hobbs)</h2>
-      <div id="panel-interleave-mixed" class="svg-container"></div>
-    </div>
-  </section>
-
-  <section class="demo-row demo-row--full">
-    <div class="demo-panel">
-      <h2>Iris dataset — watercolour cluster regions + plotter annotation</h2>
-      <div id="panel-iris" class="svg-container svg-container--wide"></div>
-    </div>
-  </section>
-
-  <section class="demo-row">
-    <div class="demo-panel">
-      <h2>Palette: Saudek</h2>
-      <div id="panel-pal-saudek" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Palette: Neon</h2>
-      <div id="panel-pal-neon" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Palette: Albers</h2>
-      <div id="panel-pal-albers" class="svg-container"></div>
-    </div>
-    <div class="demo-panel">
-      <h2>Palette: Monochrome</h2>
-      <div id="panel-pal-mono" class="svg-container"></div>
-    </div>
-  </section>
+  <p class="tagline">
+    Watercolour marks as a visual encoding channel for data visualisation.
+    Size, shape, colour, fuzziness, opacity, gradient, orientation, aspect,
+    and palette — each an independent dimension mapped from data.
+  </p>
 
   <script type="module" src="bundle.js"></script>
 </body>
