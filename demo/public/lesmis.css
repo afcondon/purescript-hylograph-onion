@@ -113,3 +113,36 @@ h1 {
   font-variant-numeric: tabular-nums;
   font-size: 0.6rem;
 }
+
+/* Source code panel */
+#lesmis-code {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-top: 1px solid var(--ink-muted);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+#lesmis-code summary {
+  padding: 0.4rem 2rem;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+#lesmis-code pre {
+  margin: 0 2rem 1rem;
+  padding: 0.8rem 1rem;
+  background: #eae5dc;
+  font-size: 0.6rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
+}

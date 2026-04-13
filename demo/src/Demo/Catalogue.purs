@@ -166,38 +166,123 @@ main = do
     ]
 
   -- =========================================================================
-  -- Code snippets (HATS-style API preview)
+  -- Code snippets — the actual PureScript that renders each row above
   -- =========================================================================
 
+  Dom.setCode "code-rendermark"
+    ( "-- shared helper used by every row below\n"
+    <> "renderMark cfg seed =\n"
+    <> "  let wcfg = { layers: cfg.layers, depth: 5, displacement: cfg.displacement }\n"
+    <> "      wc   = watercolourBlob wcfg seed cfg.shape\n"
+    <> "      op   = 1.0 / toNumber cfg.layers\n"
+    <> "  in wcStack cfg.color op wc.variants"
+    )
+
   Dom.setCode "code-size"
-    "forEach \"marks\" Group data _.id \\d ->\n  watercolourMark { size: d.value * 50.0, shape: circle, color: gray }"
+    ( "-- vary radius: 25 → 75, everything else constant\n"
+    <> "map (\\r ->\n"
+    <> "  renderMark { shape: regularPolygon cx cy r 8\n"
+    <> "             , color: \"#c25a3c\"\n"
+    <> "             , layers: 25, displacement: 0.15 } 1000\n"
+    <> ") [ 25.0, 37.0, 50.0, 63.0, 75.0 ]"
+    )
 
   Dom.setCode "code-shape"
-    "forEach \"marks\" Group data _.id \\d ->\n  watercolourMark { shape: shapeFromCategory d.category }\n\nshapeFromCategory = case _ of\n  \"A\" -> circle\n  \"B\" -> triangle\n  \"C\" -> square\n  \"D\" -> star\n  _   -> blob"
+    ( "-- vary base polygon: circle(24), triangle(3), square(4), star, blob\n"
+    <> "[ renderMark { shape: regularPolygon cx cy 50.0 24, ... } 1100\n"
+    <> ", renderMark { shape: regularPolygon cx cy 50.0  3, ... } 1101\n"
+    <> ", renderMark { shape: regularPolygon cx cy 50.0  4, ... } 1102\n"
+    <> ", renderMark { shape: starShape cx cy 50.0 22.0  5, ... } 1103\n"
+    <> ", renderMark { shape: (ellipseBlob ctr 55.0 42.0 0.3 12 1104).polygon, ... } 1105\n"
+    <> "]"
+    )
 
   Dom.setCode "code-colour"
-    "forEach \"marks\" Group data _.id \\d ->\n  watercolourMark { color: palette.saudek d.group }"
+    ( "-- vary fill colour, same blob shape\n"
+    <> "map (\\c ->\n"
+    <> "  renderMark { shape: (ellipseBlob ctr 52.0 45.0 0.25 12 1200).polygon\n"
+    <> "             , color: c, layers: 25, displacement: 0.15 } 1210\n"
+    <> ") [ \"#c25a3c\", \"#3c7a5c\", \"#7a7672\", \"#a8831e\", \"#8c5c8c\" ]"
+    )
 
   Dom.setCode "code-fuzziness"
-    "-- fuzziness encodes uncertainty: crisp = certain, diffuse = uncertain\nforEach \"marks\" Group data _.id \\d ->\n  watercolourMark { displacement: d.uncertainty * 0.35 }"
+    ( "-- displacement 0.02 → 0.35: crisp edges to diffuse\n"
+    <> "map (\\d ->\n"
+    <> "  renderMark { shape: regularPolygon cx cy 50.0 6\n"
+    <> "             , color: \"#a8831e\"\n"
+    <> "             , layers: 25, displacement: d } 1300\n"
+    <> ") [ 0.02, 0.08, 0.15, 0.25, 0.35 ]"
+    )
 
   Dom.setCode "code-opacity"
-    "-- opacity encodes confidence: saturated = high confidence, faint = low\nforEach \"marks\" Group data _.id \\d ->\n  watercolourMark { layers: 5 + d.sampleCount }"
+    ( "-- layers 5 → 40: faint wash to saturated\n"
+    <> "map (\\l ->\n"
+    <> "  renderMark { shape: (ellipseBlob ctr 52.0 45.0 0.25 12 1400).polygon\n"
+    <> "             , color: \"#8c5c8c\"\n"
+    <> "             , layers: l, displacement: 0.15 } 1410\n"
+    <> ") [ 5, 10, 20, 30, 40 ]"
+    )
 
   Dom.setCode "code-gradient"
-    "-- gradients encode internal variation or secondary dimensions\nforEach \"marks\" Group data _.id \\d ->\n  watercolourMark { gradient: radialFade d.color }\n  -- also: linearGradient, twoColour c1 c2, rotating"
+    ( "-- flat fill vs radial gradient vs linear vs rotating\n"
+    <> "let wc = watercolourBlob { layers: 25, depth: 5, displacement: 0.15 } 1510 shape\n"
+    <> "    op = 1.0 / 25.0\n"
+    <> "in [ wcStack \"#7a7672\" op wc.variants                      -- flat\n"
+    <> "   , wcStackGrad \"url(#radial)\" op wc.variants              -- radial fade\n"
+    <> "   , wcStackGrad \"url(#linear)\" op wc.variants              -- linear blend\n"
+    <> "   , mkRotatingGradPaths 25 op wc.variants                  -- per-layer rotation\n"
+    <> "   ]"
+    )
 
   Dom.setCode "code-orientation"
-    "forEach \"marks\" Group data _.id \\d ->\n  watercolourMark { shape: triangle, orientation: d.direction * pi / 180.0 }"
+    ( "-- rotate a triangle through 5 angles\n"
+    <> "map (\\angle ->\n"
+    <> "  let shape = rotateAround cx cy (angle * pi / 180.0)\n"
+    <> "                (regularPolygon cx cy 50.0 3)\n"
+    <> "  in renderMark { shape, color: \"#2a8a8a\"\n"
+    <> "                 , layers: 25, displacement: 0.15 } 1600\n"
+    <> ") [ 0.0, 72.0, 144.0, 216.0, 288.0 ]"
+    )
 
   Dom.setCode "code-aspect"
-    "forEach \"marks\" Group data _.id \\d ->\n  watercolourMark { rx: d.width, ry: d.height }"
+    ( "-- ellipse aspect: wide → tall\n"
+    <> "map (\\{rx, ry} ->\n"
+    <> "  renderMark { shape: (ellipseBlob ctr rx ry 0.2 16 1700).polygon\n"
+    <> "             , color: \"#c4783c\"\n"
+    <> "             , layers: 25, displacement: 0.15 } 1710\n"
+    <> ") [ {rx:70.0,ry:30.0}, {rx:60.0,ry:42.0}, {rx:50.0,ry:50.0}\n"
+    <> "  , {rx:42.0,ry:60.0}, {rx:30.0,ry:70.0} ]"
+    )
 
   Dom.setCode "code-palette"
-    "-- palette constrains colour range for visual coherence\nforEach \"marks\" Group data _.id \\d ->\n  watercolourMark { color: (paletteFor d.theme) d.group }\n\npaletteFor = case _ of\n  \"muted\"  -> palette.saudek\n  \"vivid\"  -> palette.neon\n  \"primary\" -> palette.albers\n  _        -> palette.mono"
+    ( "-- same 3-blob composition, 4 different palettes\n"
+    <> "let pw = { layers: 22, depth: 5, displacement: 0.15 }\n"
+    <> "    po = 1.0 / 22.0\n"
+    <> "    rpal c1 c2 c3 s =\n"
+    <> "      let w1 = watercolourBlob pw s blob1\n"
+    <> "          w2 = watercolourBlob pw w1.seed blob2\n"
+    <> "          w3 = watercolourBlob pw w2.seed blob3\n"
+    <> "      in wcStack c1 po w1.variants\n"
+    <> "      <> wcStack c2 po w2.variants\n"
+    <> "      <> wcStack c3 po w3.variants\n"
+    <> "in [ rpal \"#c25a3c\" \"#3c7a5c\" \"#a8831e\" 1810  -- saudek\n"
+    <> "   , rpal \"#ff1493\" \"#00ff88\" \"#4444ff\" 1820  -- neon\n"
+    <> "   , rpal \"#d42a2a\" \"#e8b818\" \"#2968a8\" 1830  -- primary\n"
+    <> "   , rpal \"#3a3632\" \"#7a7672\" \"#bab6b2\" 1840  -- mono\n"
+    <> "   ]"
+    )
 
   Dom.setCode "code-combos"
-    "-- combine dimensions freely — each parameter is independent\nforEach \"marks\" Group data _.id \\d ->\n  watercolourMark\n    { shape: shapeFromCategory d.type\n    , size: d.importance * 40.0\n    , color: palette.saudek d.group\n    , displacement: d.uncertainty * 0.3\n    , orientation: d.bearing\n    }"
+    ( "-- combine dimensions freely on single marks\n"
+    <> "[ renderMark { shape: regularPolygon cx cy 65.0 3\n"
+    <> "             , color: \"#a8831e\", layers: 30, displacement: 0.28 } 1900\n"
+    <> ", renderMark { shape: starShape cx cy 40.0 18.0 5\n"
+    <> "             , color: \"#ff1493\", layers: 20, displacement: 0.05 } 1910\n"
+    <> ", wcStackGrad \"url(#linear)\" (1.0/25.0) wc.variants  -- gradient ellipse\n"
+    <> ", renderMark { shape: rotateAround cx cy (pi/6.0) (regularPolygon cx cy 55.0 4)\n"
+    <> "             , color: \"#3a3632\", layers: 35, displacement: 0.12 } 1930\n"
+    <> "]"
+    )
 
   log "[Catalogue] Done"
 

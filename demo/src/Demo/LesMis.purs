@@ -31,6 +31,7 @@ import Hylograph.Simulation (runSimulation, Engine(..), SimulationHandle, Simula
 import Hylograph.ForceEngine.Halogen (toHalogenEmitter)
 import Hylograph.ForceEngine.Setup (Setup, setup, manyBody, collide, link, center, withStrength, withRadius, withDistance, static)
 import Hylograph.ForceEngine.Simulation (SimulationNode)
+import Demo.Dom as Dom
 import Onion.PathData (pathDataClosed)
 import Onion.Prng as Prng
 import Onion.Shape (ellipseBlob)
@@ -550,6 +551,58 @@ handleAction = case _ of
             <> "</radialGradient>"
         ) "" groups
     liftEffect $ setInnerHTML "wc-defs" gradSvg
+
+    -- Populate source code panels
+    liftEffect $ Dom.setCode "code-forces"
+      ( "-- force configuration\n"
+      <> "lesMisSetup = setup \"lesmis\"\n"
+      <> "  [ manyBody \"charge\" # withStrength (static (-304.0))\n"
+      <> "  , collide \"collision\" # withRadius (static 17.0) # withStrength (static 1.0)\n"
+      <> "  , link \"links\" # withDistance (static 30.0)\n"
+      <> "  , center \"center\"\n"
+      <> "  ]"
+      )
+    liftEffect $ Dom.setCode "code-blobs"
+      ( "-- pre-compute watercolour blobs (once, at init)\n"
+      <> "precomputeBlobs = map (\\g ->\n"
+      <> "  let shape = (ellipseBlob { x: 0.0, y: 0.0 } 60.0 50.0 0.25 12 seed).polygon\n"
+      <> "      wc    = watercolourBlob { layers: 20, depth: 5, displacement: 0.15 } seed shape\n"
+      <> "  in { group: g, variants: wc.variants, opacity: 1.0 / 20.0 }\n"
+      <> ") groups\n"
+      <> "\n"
+      <> "-- radial gradient defs (innerHTML for SVG namespace)\n"
+      <> "<radialGradient id=\"wc-grad-{group}\">\n"
+      <> "  <stop offset=\"0%\" stop-color=\"{color}\" stop-opacity=\"1\"/>\n"
+      <> "  <stop offset=\"100%\" stop-color=\"{color}\" stop-opacity=\"0\"/>\n"
+      <> "</radialGradient>"
+      )
+    liftEffect $ Dom.setCode "code-render"
+      ( "-- render blob (each tick — geometry stable, only transform updates)\n"
+      <> "renderBlob cluster =\n"
+      <> "  let scale = max 40.0 cluster.radius / 60.0\n"
+      <> "      xform = \"translate(\" <> show cx <> \",\" <> show cy <> \") scale(\" <> show scale <> \")\"\n"
+      <> "  in SE.g [ attr \"transform\" xform ]\n"
+      <> "    (map (\\variant ->\n"
+      <> "      SE.path [ attr \"d\" (pathDataClosed variant)\n"
+      <> "              , attr \"fill\" \"url(#wc-grad-{group})\"\n"
+      <> "              , attr \"fill-opacity\" (show blob.opacity)\n"
+      <> "              , attr \"stroke\" \"none\" ]\n"
+      <> "    ) blob.variants)\n"
+      <> "\n"
+      <> "-- render node (monochrome, colored stroke for cluster centers)\n"
+      <> "renderNode n =\n"
+      <> "  let r = (4.0 + sqrt (toNumber deg) * 2.0) * nodeScale\n"
+      <> "      strokeColor = if isCenter then clusterColor else \"#1a1612\"\n"
+      <> "  in SE.circle [ SA.cx n.x, SA.cy n.y, SA.r r\n"
+      <> "               , SA.fill (Named \"#f5f0e8\")\n"
+      <> "               , SA.stroke (Named strokeColor) ]\n"
+      <> "\n"
+      <> "-- plotter-jittered edges\n"
+      <> "renderEdge src tgt =\n"
+      <> "  SE.path [ attr \"d\" (jitterLine seed wobble src.x src.y tgt.x tgt.y)\n"
+      <> "          , SA.stroke (Named \"#1a1612\")\n"
+      <> "          , SA.strokeWidth 0.6, SA.strokeOpacity 0.55 ]"
+      )
 
   SimTick _ -> do
     state <- H.get
