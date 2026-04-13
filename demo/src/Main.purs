@@ -13,6 +13,7 @@ import Effect (Effect)
 import Effect.Console (log)
 import Demo.Catalogue as Catalogue
 import Demo.Dom as Dom
+import Demo.LesMis as LesMis
 import Demo.Playground as Playground
 import Onion.Plotter as Plotter
 import Onion.Watercolour as Watercolour
@@ -32,13 +33,18 @@ main :: Effect Unit
 main = do
   isPlayground <- Dom.elementExists "playground-canvas"
   isCatalogue <- Dom.elementExists "dim-size"
+  isLesMis <- Dom.elementExists "lesmis-graph"
   if isPlayground
     then do
       log "[Onion] Starting playground"
       Playground.initPlayground
     else if isCatalogue
       then Catalogue.main
-      else demoMain
+      else if isLesMis
+        then do
+          log "[Onion] Starting Les Mis"
+          LesMis.initLesMis
+        else demoMain
 
 -- =============================================================================
 -- Demo page
