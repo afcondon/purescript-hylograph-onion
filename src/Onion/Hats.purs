@@ -32,6 +32,17 @@ module Onion.Hats
     -- Tree constructors
   , blobTree
   , blobTreeGrad
+    -- The variant join, for callers who need their own template
+    --
+    -- `blobTree` renders a blob as a keyed join over its variants, which is
+    -- what makes an animated reveal possible: transition the join's enter
+    -- phase and the layers arrive in deposition order, the way a brush lays
+    -- pigment down. A caller doing that needs its own template (to attach a
+    -- GUPSpec), so it needs these two — they were internal until the first
+    -- consumer tried to animate a wash and found the door shut.
+  , IndexedVariant
+  , indexedVariants
+  , variantKey
     -- Gradient helpers
   , radialFade
   , radialFadeCustom

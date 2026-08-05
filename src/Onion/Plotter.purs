@@ -32,7 +32,15 @@ type Polyline = Array Point
 type Polygon = Array Point
 
 type PlotterConfig =
-  { wobble      :: Number  -- perpendicular displacement amplitude in pixels (try 0.6–1.5)
+  { wobble      :: Number  -- perpendicular displacement SCALE, not pixels (try 4–10)
+                           --
+                           -- Multiplies `Prng.gaussian`, whose stddev is ~0.167
+                           -- (mean of three uniforms, centred), so what you
+                           -- actually get is roughly `wobble / 6` pixels. This
+                           -- was documented as pixels with a suggested 0.6–1.5,
+                           -- which lands at 0.1–0.25 px: invisible at any normal
+                           -- scale, and it reads as "the plotter does nothing"
+                           -- rather than "that number is too small".
   , overshoot   :: Number  -- how far past each endpoint the pen extends (try 1.0–3.0 px)
   , subdivisions :: Int    -- midpoints inserted per segment (try 3–6)
   }
