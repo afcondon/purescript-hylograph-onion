@@ -1,23 +1,6 @@
 workspace:
   packageSet:
-    registry: 77.13.1
-  extraPackages:
-    hylograph-selection:
-      path: ../purescript-hylograph-selection
-    hylograph-transitions:
-      path: ../purescript-hylograph-transitions
-    hylograph-graph:
-      path: ../purescript-hylograph-graph
-    hylograph-d3-kernel:
-      path: ../purescript-hylograph-d3-kernel
-    hylograph-scale:
-      path: ../purescript-hylograph-scale
-    hylograph-simulation:
-      path: ../purescript-hylograph-simulation
-    hylograph-simulation-core:
-      path: ../purescript-hylograph-simulation-core
-    hylograph-simulation-halogen:
-      path: ../purescript-hylograph-simulation-halogen
+    registry: 80.8.0
 
 package:
   name: hylograph-onion
