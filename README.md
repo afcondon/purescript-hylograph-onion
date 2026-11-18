@@ -1,6 +1,6 @@
 # purescript-hylograph-onion
 
-> **Part of [Hylograph](https://hylograph.net)**, a PureScript library system for building interactive data visualizations. Hylograph provides declarative tree construction, force simulation, graph data structures, layout algorithms, and more — all in pure PureScript with zero JavaScript visualization dependencies. See [hylograph.net](https://hylograph.net) for documentation, guides, and examples.
+> **Part of [Hylograph](https://hylograph.net)**, a PureScript library system for building interactive data visualizations. Hylograph provides declarative tree construction, scales, layout algorithms, graph algorithms and force simulation. Rendering, scales, layouts and this package are pure PureScript with no JavaScript visualization dependency; force simulation is the exception, taking its force calculations from `d3-force`. See [hylograph.net](https://hylograph.net) for documentation, guides, and examples.
 
 Watercolour, pen-plotter, and hand-coloured finishes for data visualization. Marks that look painted rather than plotted, produced by pure seeded geometry and rendered as ordinary HATS trees.
 
