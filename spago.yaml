@@ -15,7 +15,6 @@ package:
       githubRepo: purescript-hylograph-onion
   dependencies:
     - arrays: ">=7.3.0 <8.0.0"
-    - foldable-traversable: ">=6.0.0 <7.0.0"
     - integers: ">=6.0.0 <7.0.0"
     - maybe: ">=6.0.0 <7.0.0"
     - numbers: ">=9.0.1 <10.0.0"

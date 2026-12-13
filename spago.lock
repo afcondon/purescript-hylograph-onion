@@ -9,9 +9,6 @@
               "arrays": ">=7.3.0 <8.0.0"
             },
             {
-              "foldable-traversable": ">=6.0.0 <7.0.0"
-            },
-            {
               "hylograph-selection": ">=0.8.0 <0.9.0"
             },
             {
