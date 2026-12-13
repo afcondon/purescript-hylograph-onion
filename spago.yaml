@@ -1,15 +1,23 @@
 workspace:
   packageSet:
     registry: 80.8.0
+  extraPackages:
+    hylograph-selection: "0.8.0"
 
 package:
   name: hylograph-onion
   description: "Watercolour, pen-plotter, and hand-coloured finishes for data visualization"
+  publish:
+    version: 0.1.0
+    license: MIT
+    location:
+      githubOwner: afcondon
+      githubRepo: purescript-hylograph-onion
   dependencies:
-    - arrays
-    - foldable-traversable
-    - integers
-    - maybe
-    - numbers
-    - prelude
-    - hylograph-selection
+    - arrays: ">=7.3.0 <8.0.0"
+    - foldable-traversable: ">=6.0.0 <7.0.0"
+    - integers: ">=6.0.0 <7.0.0"
+    - maybe: ">=6.0.0 <7.0.0"
+    - numbers: ">=9.0.1 <10.0.0"
+    - prelude: ">=6.0.2 <7.0.0"
+    - hylograph-selection: ">=0.8.0 <0.9.0"

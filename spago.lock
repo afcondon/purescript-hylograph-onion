@@ -5,13 +5,27 @@
         "path": "./",
         "core": {
           "dependencies": [
-            "arrays",
-            "foldable-traversable",
-            "hylograph-selection",
-            "integers",
-            "maybe",
-            "numbers",
-            "prelude"
+            {
+              "arrays": ">=7.3.0 <8.0.0"
+            },
+            {
+              "foldable-traversable": ">=6.0.0 <7.0.0"
+            },
+            {
+              "hylograph-selection": ">=0.8.0 <0.9.0"
+            },
+            {
+              "integers": ">=6.0.0 <7.0.0"
+            },
+            {
+              "maybe": ">=6.0.0 <7.0.0"
+            },
+            {
+              "numbers": ">=9.0.1 <10.0.0"
+            },
+            {
+              "prelude": ">=6.0.2 <7.0.0"
+            }
           ]
         },
         "test": {
@@ -675,7 +689,9 @@
         "zipperarray": "2.0.0"
       }
     },
-    "extra_packages": {}
+    "extra_packages": {
+      "hylograph-selection": "0.8.0"
+    }
   },
   "packages": {
     "arrays": {
@@ -1001,12 +1017,13 @@
     },
     "hylograph-selection": {
       "type": "registry",
-      "version": "0.5.3",
-      "integrity": "sha256-X5x2KqHmGGJCxDJauyJFoBSEekW/ZRKxTm8Hvf096so=",
+      "version": "0.8.0",
+      "integrity": "sha256-Gqnwdr+DyQqmoGtql9ixEesrVJihWO7l+acBTAnfpMI=",
       "dependencies": [
         "arrays",
         "colors",
         "contravariant",
+        "control",
         "datetime",
         "effect",
         "either",
@@ -1031,7 +1048,6 @@
         "typelevel-prelude",
         "unsafe-coerce",
         "web-dom",
-        "web-events",
         "web-html",
         "web-pointerevents",
         "web-uievents"
