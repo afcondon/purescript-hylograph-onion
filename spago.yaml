@@ -3,6 +3,8 @@ workspace:
     registry: 80.8.0
   extraPackages:
     hylograph-selection: "0.8.0"
+    hylograph-graph: "0.3.2"
+    hylograph-transitions: "0.1.1"
 
 package:
   name: hylograph-onion
