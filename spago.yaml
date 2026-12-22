@@ -2,12 +2,11 @@ workspace:
   packageSet:
     registry: 87.4.0
   extraPackages: {}
-
 package:
   name: hylograph-onion
   description: "Watercolour, pen-plotter, and hand-coloured finishes for data visualization"
   publish:
-    version: 0.1.0
+    version: 0.2.0
     license: MIT
     location:
       githubOwner: afcondon
@@ -18,4 +17,4 @@ package:
     - maybe: ">=6.0.0 <7.0.0"
     - numbers: ">=9.0.1 <10.0.0"
     - prelude: ">=6.0.2 <7.0.0"
-    - hylograph-selection: ">=0.8.0 <0.9.0"
+    - hylograph-selection: ">=2.0.0 <3.0.0"

@@ -83,6 +83,13 @@ Bundle from the workspace root: relative `path:` dependencies resolve against
 the current working directory, so `cd onion && spago bundle` silently
 misresolves the sibling checkouts.
 
+## Changes
+
+**0.2.0** is for hylograph-selection 2.0 and needs it (`forEach` no longer
+takes an element type). Nothing in this library's own API changes, but a
+blob's paths are no longer wrapped in a `g` of their own: they are children
+of whatever you put the blob in.
+
 ## License
 
 See the Hylograph ecosystem for licensing.

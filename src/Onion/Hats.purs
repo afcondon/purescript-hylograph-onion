@@ -105,7 +105,7 @@ variantKey v = show v.idx
 -- | Geometry is centered at origin — wrap in a Group with `transform` to position.
 blobTree :: String -> String -> Blob -> Tree
 blobTree name color blob =
-  forEach name Path (indexedVariants blob.variants) variantKey \v ->
+  forEach name (indexedVariants blob.variants) variantKey \v ->
     elem Path
       [ F.d (pathDataClosed v.poly)
       , F.fill color
@@ -119,7 +119,7 @@ blobTree name color blob =
 -- | (see `radialFade`, `linearTwoColor`).
 blobTreeGrad :: String -> String -> Blob -> Tree
 blobTreeGrad name gradRef blob =
-  forEach name Path (indexedVariants blob.variants) variantKey \v ->
+  forEach name (indexedVariants blob.variants) variantKey \v ->
     elem Path
       [ F.d (pathDataClosed v.poly)
       , F.fill gradRef
